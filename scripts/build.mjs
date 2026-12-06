@@ -1,7 +1,7 @@
 // Static site generator. Reads config.js and content/<lang>.js, writes dist/.
 // Unset config values render a visible marker; nothing is silently substituted.
 
-import { mkdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, copyFileSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG } from '../config.js';
@@ -186,6 +186,7 @@ async function main() {
   write('index.html', chooser(contents));
   mkdirSync(join(out, 'assets'), { recursive: true });
   copyFileSync(join(root, 'src', 'styles.css'), join(out, 'assets', 'styles.css'));
+  cpSync(join(root, 'src', 'fonts'), join(out, 'assets', 'fonts'), { recursive: true });
   write('robots.txt', 'User-agent: *\nAllow: /\n');
   if (CONFIG.site.origin !== null) {
     const urls = ['/', ...CONFIG.site.languages.flatMap((l) => PAGES.map((p) => pagePath(l, p)))];

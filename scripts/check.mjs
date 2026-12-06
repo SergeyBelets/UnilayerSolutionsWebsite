@@ -50,7 +50,7 @@ for (const f of htmlFiles) {
 
 // Source scan: browser storage APIs must not appear in site code or content.
 const sourceFiles = [
-  ...walk(join(root, 'src')),
+  ...walk(join(root, 'src')).filter((f) => /\.(css|js|mjs)$/.test(f)),
   ...walk(join(root, 'content')),
   join(root, 'scripts', 'build.mjs'),
 ];

@@ -11,26 +11,26 @@ export default {
       title: 'Threshold Bitcoin custody for partners',
       desc: 'White-label threshold Bitcoin custody on Ethereum: Self-Custody and Confederation, operated by UniLayer Solutions.',
       hero: {
-        h: 'Bitcoin custody that no single party can move alone',
-        p: 'A white-label threshold custody service for market leaders. Bitcoin stays on Taproot addresses controlled by a threshold of key holders, with the rules enforced by audited contracts on Ethereum.',
+        h: 'Bitcoin custody in which no single party can dispose of the funds alone',
+        p: 'A white-label threshold custody service for market leaders. Funds are held on Bitcoin Taproot addresses controlled by a quorum of key holders, and the rules are enforced by audited smart contracts on Ethereum.',
         blocks: [{ t: 'cta', href: 'mailto:cfg:contact.email', v: 'Request a call' }],
       },
       sections: [
         {
           id: 'situation',
-          h: '1. The situation',
+          h: '1. Context and background',
           blocks: [
-            { t: 'p', v: 'Bitcoin public keys become visible on-chain once coins are held in outputs that expose them, and a sufficiently large quantum computer could in principle derive a private key from a public key. No such machine exists today and there is no immediate threat.' },
-            { t: 'p', v: 'The Bitcoin community is working on post-quantum signature schemes, but they are not activated. Large holders still have to run custody in the meantime.' },
-            { t: 'cta', href: '/en/situation/', v: 'Read the situation in detail' },
+            { t: 'p', v: 'Bitcoin public keys are revealed on the blockchain when coins sit in certain output types (UTXOs). In theory, a sufficiently powerful quantum computer could derive a private key from them. Such computing power does not exist today, and there is no direct threat to assets.' },
+            { t: 'p', v: 'The Bitcoin community is already developing post-quantum signature algorithms, but they are not activated on the network yet. Large holders still need reliable custody for their capital now.' },
+            { t: 'cta', href: '/en/situation/', v: 'More about the situation' },
           ],
         },
         {
           id: 'reliable',
-          h: '2. Reliable, but temporary',
+          h: '2. A reliable interim solution',
           blocks: [
-            { t: 'p', v: 'Our service does not protect against a quantum attack. It is a risk-management tactic: it makes reconstruction of a private key by brute force and its known improvements substantially harder, and it serves as a bridge until post-quantum signatures are available.' },
-            { t: 'p', v: 'UniLayer estimates the added effort at up to four orders of magnitude. This is our own estimate; the method is explained on a call.' },
+            { t: 'p', v: 'Our service does not protect against a direct quantum attack. It is a risk-management tool: it makes brute-forcing a private key (including known search optimizations) many times harder, and serves as a bridge until post-quantum signatures arrive in the protocol.' },
+            { t: 'p', v: 'By UniLayer\'s estimate, the difficulty of an attack rises by up to four orders of magnitude (up to 10,000 times). This is our internal calculation; the methodology is explained on a call.' },
           ],
         },
         {
@@ -117,6 +117,48 @@ export default {
               'Key generation is distributed (DKG); there are three separate DKGs for the EVM, confederation and Bitcoin roles.',
               'Bitcoin deposits are verified on Ethereum by a ZK-SPV proof or a header relay, and are represented by a token on Ethereum.',
               'Withdrawals go through an escrow contract and are paid only to P2WPKH (minimum {cfg:withdrawal.p2wpkhMinSat} sat) or P2TR (minimum {cfg:withdrawal.p2trMinSat} sat) addresses.',
+            ] },
+          ],
+        },
+        {
+          h: 'FROST threshold signatures',
+          blocks: [
+            { t: 'ul', v: [
+              'The private key never exists in whole: each participant holds a share, and signing requires a threshold number of partial signatures.',
+              'BIP 340 Schnorr signatures are natively valid in Bitcoin Taproot, so on the Bitcoin side the result is an ordinary signature.',
+              'DKG does not generate secrets on-chain: the contract only coordinates the protocol (commitments, share hashes, public key shares, group key approval).',
+              'In production mode only real aggregate signatures are accepted, and the simplified approval-counting mode is permanently disabled after launch.',
+              'Every privileged operation is bound to a specific contract, function, parameters and counter, so an approval cannot be reused for another operation.',
+            ] },
+          ],
+        },
+        {
+          h: 'Verifying Bitcoin on Ethereum',
+          blocks: [
+            { t: 'p', v: 'A full Bitcoin node is not run on-chain. The contract checks block headers (structure, difficulty target, accumulated work) and transaction inclusion through a Merkle path, and only then accounts for incoming and outgoing funds. The confirmation depth for production is configured separately.' },
+          ],
+        },
+        {
+          h: 'Withdrawal flow',
+          blocks: [
+            { t: 'ul', v: [
+              'The user submits a request: the balance is checked and funds are locked in escrow.',
+              'The quorum approves the operation with a threshold signature; a Confederation additionally requires the custodian threshold.',
+              'A Bitcoin transaction with an explicit miner fee is built, signed by the threshold and broadcast.',
+              'Inclusion is verified on Ethereum, the escrow is burned and the request is closed.',
+            ] },
+          ],
+        },
+        {
+          h: 'Layers of defense',
+          blocks: [
+            { t: 'ul', v: [
+              'Role-based access: privileged functions are available only to defined roles.',
+              'Reentrancy protection on every function that touches tokens or reserves.',
+              'Threshold signing instead of a single signer: no participant moves funds alone.',
+              'SPV verification of Bitcoin transactions before any accounting of funds.',
+              '1:1 reserve accounting: token issuance is bounded by the available reserve.',
+              'Independent audits of the contracts (see below).',
             ] },
           ],
         },
