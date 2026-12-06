@@ -89,6 +89,8 @@ export default {
                 ['Для создания нужно', '{cfg:ulr.gateAmount} ULR с блокировкой', '{cfg:ulr.gateAmount} ULR с блокировкой'],
               ],
             },
+            { t: 'diagram', id: 'selfCustody' },
+            { t: 'diagram', id: 'confederation' },
             { t: 'cta', href: '/ru/how/', v: 'Как это работает' },
           ],
         },

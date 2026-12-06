@@ -89,6 +89,8 @@ export default {
                 ['Creation requires', '{cfg:ulr.gateAmount} ULR held with lock', '{cfg:ulr.gateAmount} ULR held with lock'],
               ],
             },
+            { t: 'diagram', id: 'selfCustody' },
+            { t: 'diagram', id: 'confederation' },
             { t: 'cta', href: '/en/how/', v: 'How it works' },
           ],
         },
