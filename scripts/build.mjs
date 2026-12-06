@@ -13,7 +13,10 @@ const MARKER = 'NOT CONFIGURED';
 const PAGES = ['home', 'situation', 'how', 'ulr', 'contact'];
 // Links name index.html explicitly: S3 REST origins behind CloudFront do not resolve directory indexes.
 const withIndex = (u) => (u.startsWith('/') && u.endsWith('/') && u !== '/' ? `${u}index.html` : u);
-const pagePath = (lang, page) => withIndex(page === 'home' ? `/${lang}/` : `/${lang}/${page}/`);
+const homePath = (lang) => (lang === CONFIG.site.defaultLanguage ? '/index.html' : `/index-${lang}.html`);
+const pagePath = (lang, page) => (page === 'home' ? homePath(lang) : withIndex(`/${lang}/${page}/`));
+
+const GLOBE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/></svg>';
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -56,6 +59,58 @@ function href(h) {
   return { url: `${m[1] || ''}${v}`, unset: null };
 }
 
+
+// ---- SVG diagrams -------------------------------------------------------
+const NET_COLORS = { btc: '#f0a830', eth: '#7c8cff', sig: '#2ecc71', user: '#e8e6e3' };
+const DG = { w: 1000, margin: 20, gap: 30, boxH: 104, rowTitleH: 30, rowGap: 36, legendH: 44 };
+
+// Plain-text {cfg:path} resolution for SVG labels; an unset value is a hard error.
+function plainCfg(str) {
+  return str.replace(/\{cfg:([A-Za-z0-9_.]+)\}/g, (_, path) => {
+    const v = lookup(path);
+    if (v === null) throw new Error(`Diagram label references unset config value: ${path}`);
+    return typeof v === 'number' ? v.toLocaleString('en-US') : String(v);
+  });
+}
+
+function renderDiagram(c, id, standalone = false) {
+  const d = c.diagrams[id];
+  if (!d) throw new Error(`Unknown diagram: ${id}`);
+  let y = 12;
+  const parts = [];
+  for (const row of d.rows) {
+    const n = row.steps.length;
+    const bw = (DG.w - 2 * DG.margin - (n - 1) * DG.gap) / n;
+    parts.push(`<text x="${DG.margin}" y="${y + 18}" class="dg-row">${esc(row.title)}</text>`);
+    const top = y + DG.rowTitleH;
+    row.steps.forEach((st, i) => {
+      if (!NET_COLORS[st.net]) throw new Error(`Unknown diagram network: ${st.net}`);
+      const x = DG.margin + i * (bw + DG.gap);
+      const lines = plainCfg(st.t).split('\n');
+      const startY = top + DG.boxH / 2 - ((lines.length - 1) * 9) + 4;
+      parts.push(`<rect x="${x}" y="${top}" width="${bw}" height="${DG.boxH}" rx="3" class="dg-box" stroke="${NET_COLORS[st.net]}"/>`);
+      parts.push(`<text x="${x + 10}" y="${top + 16}" class="dg-num" fill="${NET_COLORS[st.net]}">${i + 1}</text>`);
+      lines.forEach((ln, k) => parts.push(`<text x="${x + bw / 2}" y="${startY + k * 18}" text-anchor="middle" class="dg-txt">${esc(ln)}</text>`));
+      if (i < n - 1) {
+        const ax = x + bw + 4;
+        parts.push(`<path d="M${ax} ${top + DG.boxH / 2} H${ax + DG.gap - 12}" class="dg-arrow"/><path d="M${ax + DG.gap - 16} ${top + DG.boxH / 2 - 5} l8 5 l-8 5" class="dg-arrow" fill="none"/>`);
+      }
+    });
+    y = top + DG.boxH + DG.rowGap;
+  }
+  let lx = DG.margin;
+  for (const net of ['btc', 'eth', 'sig', 'user']) {
+    const label = c.diagrams.legend[net];
+    parts.push(`<rect x="${lx}" y="${y}" width="14" height="14" rx="2" fill="none" stroke="${NET_COLORS[net]}" stroke-width="2"/><text x="${lx + 22}" y="${y + 12}" class="dg-leg">${esc(label)}</text>`);
+    lx += 40 + label.length * 7.2;
+  }
+  const h = y + DG.legendH - 14;
+  const style = `<style>.dg-box{fill:#1a1a20;stroke-width:1.6}.dg-txt{fill:#e8e6e3;font:400 13px Inter,system-ui,sans-serif}.dg-row{fill:#fff;font:700 17px 'Playfair Display',Georgia,serif}.dg-num{font:600 11px Inter,system-ui,sans-serif}.dg-leg{fill:#8a8a8e;font:400 12px Inter,system-ui,sans-serif}.dg-arrow{stroke:#8a8a8e;stroke-width:1.6;fill:none}</style>`;
+  const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg"' : '';
+  const bg = standalone ? `<rect width="${DG.w}" height="${h}" fill="#0d0d0f"/>` : '';
+  return `<svg${ns} viewBox="0 0 ${DG.w} ${h}" role="img" aria-label="${esc(d.alt)}">${style}<title>${esc(d.alt)}</title>${bg}${parts.join('')}</svg>`;
+}
+
 function renderBlock(b, c) {
   switch (b.t) {
     case 'p':
@@ -86,6 +141,8 @@ function renderBlock(b, c) {
           return `<li><strong>${esc(a.name)}</strong> — ${link}${commit}</li>`;
         })
         .join('')}</ul>`;
+    case 'diagram':
+      return `<figure class="diagram">${renderDiagram(c, b.id)}<figcaption>${text(c.diagrams[b.id].caption)}</figcaption></figure>`;
     default:
       throw new Error(`Unknown block type: ${b.t}`);
   }
@@ -107,10 +164,10 @@ function layout(c, lang, page) {
       return `<a href="${pagePath(lang, k)}"${cur}>${esc(c.nav[k])}</a>`;
     })
     .join('');
-  const alt = CONFIG.site.languages
-    .filter((l) => l !== lang)
-    .map((l) => `<a href="${pagePath(l, page)}" hreflang="${l}" lang="${l}">${l.toUpperCase()}</a>`)
-    .join('');
+  const others = CONFIG.site.languages.filter((l) => l !== lang);
+  const alt = `<details class="lang-menu"><summary aria-label="Language">${GLOBE}</summary>${others
+    .map((l) => `<a href="${pagePath(l, page)}" hreflang="${l}" lang="${l}">${esc(c.otherLangNames[l])}</a>`)
+    .join('')}</details>`;
   const hreflangs = CONFIG.site.languages
     .map((l) => `<link rel="alternate" hreflang="${l}" href="${pagePath(l, page)}">`)
     .join('');
@@ -131,33 +188,14 @@ ${hreflangs}
 </head>
 <body>
 <div class="topbar"><div class="wrap bar">
-<a class="brand" href="${pagePath(lang, 'home')}">${esc(CONFIG.site.name)}</a>
-<nav>${nav}<span class="lang">${alt}</span></nav>
+<a class="brand" href="${homePath(lang)}">${esc(CONFIG.site.name)}</a>
+<nav>${nav}${alt}</nav>
 </div></div>
 <main>
 ${hero}
 ${p.sections.map((s) => renderSection(s, c)).join('\n')}
 </main>
 <footer><div class="wrap"><p>${text(c.footer)}</p></div></footer>
-</body>
-</html>
-`;
-}
-
-function chooser(contents) {
-  const links = CONFIG.site.languages
-    .map((l) => `<a class="btn" href="${withIndex(`/${l}/`)}" hreflang="${l}" lang="${l}">${esc(contents[l].langName)}</a>`)
-    .join('');
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(CONFIG.site.name)}</title>
-<link rel="stylesheet" href="/assets/styles.css">
-</head>
-<body class="chooser">
-<main><div class="wrap"><h1>${esc(CONFIG.site.name)}</h1><p class="choices">${links}</p></div></main>
 </body>
 </html>
 `;
@@ -174,22 +212,30 @@ async function main() {
   const contents = {};
   for (const lang of CONFIG.site.languages) {
     contents[lang] = (await import(`../content/${lang}.js`)).default;
+    if (!contents[lang].diagrams) throw new Error(`Missing diagrams in content/${lang}.js`);
     for (const page of PAGES) {
       if (!contents[lang].pages[page]) throw new Error(`Missing page "${page}" in content/${lang}.js`);
     }
   }
+  const names = Object.fromEntries(CONFIG.site.languages.map((l) => [l, contents[l].langName]));
+  for (const lang of CONFIG.site.languages) contents[lang].otherLangNames = names;
   for (const lang of CONFIG.site.languages) {
     for (const page of PAGES) {
-      write(join(lang, page === 'home' ? '' : page, 'index.html'), layout(contents[lang], lang, page));
+      const rel = page === 'home' ? homePath(lang).slice(1) : join(lang, page, 'index.html');
+      write(rel, layout(contents[lang], lang, page));
     }
   }
-  write('index.html', chooser(contents));
+  for (const lang of CONFIG.site.languages) {
+    for (const id of Object.keys(contents[lang].diagrams).filter((k) => k !== 'legend')) {
+      write(join('assets', 'diagrams', `${id}-${lang}.svg`), renderDiagram(contents[lang], id, true));
+    }
+  }
   mkdirSync(join(out, 'assets'), { recursive: true });
   copyFileSync(join(root, 'src', 'styles.css'), join(out, 'assets', 'styles.css'));
   cpSync(join(root, 'src', 'fonts'), join(out, 'assets', 'fonts'), { recursive: true });
   write('robots.txt', 'User-agent: *\nAllow: /\n');
   if (CONFIG.site.origin !== null) {
-    const urls = ['/', ...CONFIG.site.languages.flatMap((l) => PAGES.map((p) => pagePath(l, p)))];
+    const urls = CONFIG.site.languages.flatMap((l) => PAGES.map((p) => pagePath(l, p)));
     write(
       'sitemap.xml',
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
@@ -197,7 +243,7 @@ async function main() {
         .join('\n')}\n</urlset>\n`
     );
   }
-  console.log(`Built ${CONFIG.site.languages.length * PAGES.length + 1} pages into ${CONFIG.site.outDir}/`);
+  console.log(`Built ${CONFIG.site.languages.length * PAGES.length} pages into ${CONFIG.site.outDir}/`);
 }
 
 main().catch((e) => {

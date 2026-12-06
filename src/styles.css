@@ -46,8 +46,11 @@ a:hover { color: var(--text-bright); }
 nav { display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap; }
 nav a { color: var(--text-dim); font-size: .88rem; font-weight: 400; }
 nav a:hover, nav a[aria-current="page"] { color: var(--text-bright); }
-.lang { display: inline-flex; gap: .8rem; padding-left: 1.2rem; border-left: 1px solid var(--border); }
-.lang a { color: var(--gold); font-weight: 500; }
+.lang-menu { position: relative; padding-left: 1.2rem; border-left: 1px solid var(--border); }
+.lang-menu summary { list-style: none; cursor: pointer; color: var(--text-dim); display: flex; align-items: center; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary:hover, .lang-menu[open] summary { color: var(--gold); }
+.lang-menu a { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: .5rem; padding: .4rem .9rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--gold); font-weight: 500; white-space: nowrap; }
 
 /* Hero */
 .hero { padding: 10rem 0 5rem; position: relative; }
@@ -71,6 +74,11 @@ code { font-family: var(--mono); font-size: .88em; color: var(--gold); word-brea
 /* Buttons */
 .btn { display: inline-block; padding: .9rem 2.2rem; background: var(--gold); color: var(--bg); font-weight: 600; font-size: .95rem; letter-spacing: .02em; border-radius: var(--radius); transition: background .3s, transform .2s; }
 .btn:hover { background: var(--gold-dim); color: var(--bg); transform: translateY(-2px); }
+
+/* Diagrams */
+.diagram { margin: 2rem 0 2.4rem; max-width: 1000px; }
+.diagram svg { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--border); padding: .6rem; }
+.diagram figcaption { color: var(--text-dim); font-size: .85rem; margin-top: .6rem; }
 
 /* Callout */
 .note { border: 1px solid var(--gold-dim); background: rgba(240,168,48,.05); padding: 1.4rem 1.6rem; max-width: 760px; color: var(--text-bright); font-weight: 400; }
@@ -104,7 +112,9 @@ footer p { margin: 0; }
   .hero { padding: 8rem 0 3rem; }
   .hero-sub { padding: 9rem 0 .5rem; }
   section { padding: 3.5rem 0; }
-  .lang { padding-left: 0; border-left: 0; }
+  .lang-menu { padding-left: 0; border-left: 0; }
+  .diagram { overflow-x: auto; }
+  .diagram svg { min-width: 760px; }
   table { font-size: .85rem; }
   th, td { padding: .6rem .5rem; }
 }

@@ -3,6 +3,49 @@
 export default {
   langName: 'English',
   nav: { situation: 'Situation', how: 'How it works', ulr: 'ULR', contact: 'Contact' },
+  diagrams: {
+    legend: { btc: 'Bitcoin', eth: 'Ethereum', sig: 'Threshold signing', user: 'Client / participants' },
+    selfCustody: {
+      alt: 'Self-Custody: creation and use. Creation: lock ULR, create via factory, DKG with custodian, Taproot address, stake ULR. Use: deposit each UTXO to a new address, SPV proof on Ethereum, withdrawal command per UTXO, threshold signature, Bitcoin payout.',
+      caption: 'Self-Custody lifecycle. Sending each UTXO to a new address is the target flow; a separate address per request is under qualification.',
+      rows: [
+        { title: 'Creation', steps: [
+          { net: 'user', t: 'Client holds\n{cfg:ulr.gateAmount} ULR\nwith lock' },
+          { net: 'eth', t: 'Create Self-Custody\nvia factory contract' },
+          { net: 'sig', t: 'DKG: client share\n+ custodian share' },
+          { net: 'btc', t: 'Taproot (bc1p)\ncustody address' },
+          { net: 'eth', t: 'Client stakes ULR:\nwithdrawals enabled' },
+        ] },
+        { title: 'Use', steps: [
+          { net: 'btc', t: 'Deposit: every UTXO\nis sent to a\nnew address' },
+          { net: 'eth', t: 'SPV proof of deposit\nverified on Ethereum' },
+          { net: 'user', t: 'Withdrawal command\nselects a UTXO' },
+          { net: 'sig', t: 'Client + custodian\nthreshold signature' },
+          { net: 'btc', t: 'Bitcoin paid out to\nP2WPKH or P2TR\naddress' },
+        ] },
+      ],
+    },
+    confederation: {
+      alt: 'Confederation: creation and use. Creation: lock ULR, create via factory, DKG among all participants, Taproot address, creators set fees. Use: deposit Bitcoin, wrapper minted on Ethereum, wrapper burned on Ethereum, threshold signature, Bitcoin withdrawal.',
+      caption: 'Confederation lifecycle: deposit, wrapper on Ethereum, burning the wrapper, withdrawal.',
+      rows: [
+        { title: 'Creation', steps: [
+          { net: 'user', t: 'Creators hold\n{cfg:ulr.gateAmount} ULR\nwith lock' },
+          { net: 'eth', t: 'Create Confederation\nvia factory contract' },
+          { net: 'sig', t: 'DKG among all\nparticipants' },
+          { net: 'btc', t: 'Taproot (bc1p)\ncustody address' },
+          { net: 'user', t: 'Creators set\nthe fees' },
+        ] },
+        { title: 'Use', steps: [
+          { net: 'btc', t: 'Deposit: Bitcoin to\nthe confederation\naddress' },
+          { net: 'eth', t: 'SPV proof verified;\nwrapper minted\non Ethereum' },
+          { net: 'eth', t: 'Wrapper burned\non Ethereum:\nwithdrawal request' },
+          { net: 'sig', t: 'Threshold signature\nby the participants' },
+          { net: 'btc', t: 'Bitcoin withdrawal\nto P2WPKH or P2TR\naddress' },
+        ] },
+      ],
+    },
+  },
   ui: { report: 'audit report', reportExists: 'audit report available', linkPending: '(link)', commit: 'audited commit' },
   footer:
     'UniLayer Solutions. This site describes a technical service and is not investment advice. Details are provided on request.',
@@ -167,6 +210,8 @@ export default {
           blocks: [
             { t: 'p', v: 'Self-Custody is a confederation with a custodian: the client holds a key share and the custodian co-signs. In a Confederation every participant holds a share, and the fees are set by its creators.' },
             { t: 'p', v: 'All operations are performed by the operator, UniLayer Solutions.' },
+            { t: 'diagram', id: 'selfCustody' },
+            { t: 'diagram', id: 'confederation' },
           ],
         },
         {
