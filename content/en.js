@@ -107,7 +107,7 @@ export default {
           h: '5. Contact',
           blocks: [
             { t: 'p', v: 'This offer is addressed to selected market participants. Commercial terms and technical details are covered on a call.' },
-            { t: 'cta', href: 'mailto:cfg:contact.email', v: 'Write to us' },
+            { t: 'email' },
           ],
         },
       ],
@@ -281,7 +281,7 @@ export default {
           h: 'Talk to us',
           blocks: [
             { t: 'p', v: 'Write to arrange a call. Commercial terms, the method behind the effort estimate and further evidence are covered there.' },
-            { t: 'cta', href: 'mailto:cfg:contact.email', v: 'Email' },
+            { t: 'email' },
           ],
         },
       ],

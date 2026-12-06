@@ -137,6 +137,11 @@ function renderBlock(b, c) {
       if (unset) return `<p>${unsetMarker(unset)}</p>`;
       return `<p><a class="btn" href="${esc(url)}">${text(b.v)}</a></p>`;
     }
+    case 'email': {
+      const v = CONFIG.contact.email;
+      if (v === null) return `<p>${unsetMarker('contact.email')}</p>`;
+      return `<p class="email"><a href="mailto:${esc(v)}">${esc(v)}</a></p>`;
+    }
     case 'audits':
       return `<ul class="audits">${CONFIG.audits
         .map((a) => {
