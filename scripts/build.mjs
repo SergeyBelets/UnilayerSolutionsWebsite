@@ -11,7 +11,9 @@ const out = join(root, CONFIG.site.outDir);
 const MARKER = 'NOT CONFIGURED';
 
 const PAGES = ['home', 'situation', 'how', 'ulr', 'contact'];
-const pagePath = (lang, page) => (page === 'home' ? `/${lang}/` : `/${lang}/${page}/`);
+// Links name index.html explicitly: S3 REST origins behind CloudFront do not resolve directory indexes.
+const withIndex = (u) => (u.startsWith('/') && u.endsWith('/') && u !== '/' ? `${u}index.html` : u);
+const pagePath = (lang, page) => withIndex(page === 'home' ? `/${lang}/` : `/${lang}/${page}/`);
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -48,7 +50,7 @@ function text(s) {
 // Resolves an href: either "cfg:path", "mailto:cfg:path" or a site-relative path.
 function href(h) {
   const m = String(h).match(/^(mailto:)?cfg:([A-Za-z0-9_.]+)$/);
-  if (!m) return { url: h, unset: null };
+  if (!m) return { url: withIndex(h), unset: null };
   const v = lookup(m[2]);
   if (v === null) return { url: '#', unset: m[2] };
   return { url: `${m[1] || ''}${v}`, unset: null };
@@ -144,7 +146,7 @@ ${p.sections.map((s) => renderSection(s, c)).join('\n')}
 
 function chooser(contents) {
   const links = CONFIG.site.languages
-    .map((l) => `<a class="btn" href="/${l}/" hreflang="${l}" lang="${l}">${esc(contents[l].langName)}</a>`)
+    .map((l) => `<a class="btn" href="${withIndex(`/${l}/`)}" hreflang="${l}" lang="${l}">${esc(contents[l].langName)}</a>`)
     .join('');
   return `<!doctype html>
 <html lang="en">
