@@ -38,9 +38,15 @@ function unsetMarker(path) {
 
 // Escapes text and resolves {cfg:path} placeholders.
 function text(s) {
-  const parts = String(s).split(/(\{cfg:[A-Za-z0-9_.]+\})/);
+  const parts = String(s).split(/(\{cfg:[A-Za-z0-9_.]+\}|\{ref:[A-Za-z0-9_.]+\|[^|}]*\|[^|}]*\})/);
   return parts
     .map((part) => {
+      const r = part.match(/^\{ref:([A-Za-z0-9_.]+)\|([^|}]*)\|([^|}]*)\}$/);
+      if (r) {
+        // Inline link: unset value renders the label plus the pending note, never a dead link.
+        const v = lookup(r[1]);
+        return v === null ? `${esc(r[2])} ${esc(r[3])}` : `<a href="${esc(v)}" rel="noopener">${esc(r[2])}</a>`;
+      }
       const m = part.match(/^\{cfg:([A-Za-z0-9_.]+)\}$/);
       if (!m) return esc(part);
       const v = lookup(m[1]);

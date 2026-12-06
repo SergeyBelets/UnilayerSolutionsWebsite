@@ -45,6 +45,7 @@ export const CONFIG = {
   ],
 
   sources: {
+    recommendation: null, // link to the published recommendation cited in the hero; owner adds it
     bip340: 'https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki',
     bip341: 'https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki',
     bip360: 'https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki',

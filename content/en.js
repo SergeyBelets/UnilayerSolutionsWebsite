@@ -54,8 +54,8 @@ export default {
       title: 'Threshold Bitcoin custody for partners',
       desc: 'White-label threshold Bitcoin custody on Ethereum: Self-Custody and Confederation, operated by UniLayer Solutions.',
       hero: {
-        h: 'Bitcoin custody in which no single party can dispose of the funds alone',
-        p: 'A white-label threshold custody service for market leaders. Funds are held on Bitcoin Taproot addresses controlled by a quorum of key holders, and the rules are enforced by audited smart contracts on Ethereum.',
+        h: 'A solution that raises the security of Bitcoin custody and helps meet the heightened compliance requirements following the publication of the {ref:sources.recommendation|recommendation|(link)}',
+        p: 'We offer a ready-made, audited white-label threshold custody service for market leaders. Funds are held on Bitcoin Taproot addresses controlled by the fund holder or a quorum of key holders, and the rules are enforced by audited smart contracts on Ethereum.',
         blocks: [{ t: 'cta', href: 'mailto:cfg:contact.email', v: 'Request a call' }],
       },
       sections: [

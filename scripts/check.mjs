@@ -66,6 +66,7 @@ if (release) {
   if (!existsSync(join(dist, 'sitemap.xml'))) errors.push('dist: sitemap.xml missing');
 }
 
+if (CONFIG.sources.recommendation === null) console.warn('WARN sources.recommendation not set: hero shows "(link)" without a link');
 for (const a of CONFIG.audits) {
   if (a.reportUrl === null) console.warn(`WARN audits.${a.id}.reportUrl not set: page shows "report available (link)" without a link`);
 }
