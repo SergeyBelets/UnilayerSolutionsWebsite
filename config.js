@@ -45,7 +45,7 @@ export const CONFIG = {
   ],
 
   sources: {
-    recommendation: null, // link to the published recommendation cited in the hero; owner adds it
+    recommendation: 'https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/4494110/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-national/', // link to the published recommendation cited in the hero; owner adds it
     bip340: 'https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki',
     bip341: 'https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki',
     bip360: 'https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki',
