@@ -2,7 +2,7 @@
 
 export default {
   langName: 'English',
-  nav: { situation: 'Situation', how: 'How it works', ulr: 'ULR', contact: 'Contact' },
+  nav: { situation: 'Situation', how: 'How it works', ulr: 'ULR', staking: 'Staking', contact: 'Contact' },
   diagrams: {
     legend: { btc: 'Bitcoin', eth: 'Ethereum', sig: 'Threshold signing', user: 'Client / participants' },
     selfCustody: {
@@ -47,6 +47,25 @@ export default {
     },
   },
   ui: { report: 'audit report', reportExists: 'audit report available', linkPending: '(link)', commit: 'audited commit' },
+  staking: {
+    contractLabel: 'Staking contract:',
+    noscript: 'This page needs JavaScript and a browser wallet (MetaMask, Trust Wallet, Rabby or Coinbase Wallet).',
+    connectText: 'Connect the wallet that holds your ULR. The page reads your balances and asks the wallet to sign; it never sees your keys.',
+    amountLabel: 'Amount, ULR',
+    max: 'Max',
+    noteStake: 'Staking takes two signatures: an approval for the exact amount, then the stake. A stake counts from the start of the next UTC day.',
+    noteUnstake: 'Unstaking is possible at any time: there is no lock and no waiting period, and ULR return to your wallet in the same transaction. The unstaked amount is not counted for the current UTC day.',
+    ui: {
+      stake: 'Stake', unstake: 'Unstake', approveAndStake: 'Approve and stake', approval: 'Approval of',
+      connectWith: 'Connect', browserWallet: 'browser wallet', installWallet: 'Install a wallet',
+      reading: 'Reading balances…', address: 'Address', inWallet: 'In the wallet', staked: 'Staked',
+      candidate: 'Custodian candidate', yes: 'yes', no: 'no', candidateRule: 'needs a stake and {t} in wallet plus stake',
+      available: 'Available:', confirmInWallet: 'confirm in your wallet…', pending: 'pending', confirmed: 'confirmed in block',
+      failed: 'failed in block', errNumber: 'Enter a positive number, for example 1000000.', errDecimals: 'At most {n} decimal places.',
+      errZero: 'The amount must be greater than zero.', errMax: 'Not more than {max}.', errRejected: 'Rejected in the wallet.',
+      errContract: 'Contract error:', errNetwork: 'Switch the wallet to', errToken: 'The staking contract uses a different token:',
+    },
+  },
   footer:
     'UniLayer Solutions. This site describes a technical service and is not investment advice. Details are provided on request.',
   pages: {
@@ -273,6 +292,13 @@ export default {
       ],
     },
 
+    staking: {
+      title: 'ULR staking',
+      desc: 'Stake or unstake ULR from your own wallet.',
+      sections: [
+        { h: 'Stake or unstake', blocks: [{ t: 'staking' }] },
+      ],
+    },
     contact: {
       title: 'Contact',
       desc: 'Contact UniLayer Solutions about a white-label arrangement.',

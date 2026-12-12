@@ -1,6 +1,6 @@
 # UniLayer Solutions website
 
-Static, bilingual (EN `/en/`, RU `/ru/`) site with a language chooser at `/`. No client-side JavaScript, no browser storage.
+Static, bilingual (EN `/en/`, RU `/ru/`) site with a language chooser at `/`. No browser storage. Client-side JavaScript only on the ULR staking page (`src/staking.js`, wallet calls only); `scripts/check.mjs` rejects `<script>` everywhere else.
 
 ## Layout
 

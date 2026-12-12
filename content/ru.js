@@ -2,7 +2,7 @@
 
 export default {
   langName: 'Русский',
-  nav: { situation: 'Ситуация', how: 'Как это работает', ulr: 'ULR', contact: 'Контакты' },
+  nav: { situation: 'Ситуация', how: 'Как это работает', ulr: 'ULR', staking: 'Стейкинг', contact: 'Контакты' },
   diagrams: {
     legend: { btc: 'Bitcoin', eth: 'Ethereum', sig: 'Пороговая подпись', user: 'Клиент / участники' },
     selfCustody: {
@@ -47,6 +47,25 @@ export default {
     },
   },
   ui: { report: 'отчёт аудита', reportExists: 'отчёт аудита есть', linkPending: '(ссылка)', commit: 'проверенный коммит' },
+  staking: {
+    contractLabel: 'Контракт стейкинга:',
+    noscript: 'Для этой страницы нужны JavaScript и браузерный кошелёк (MetaMask, Trust Wallet, Rabby или Coinbase Wallet).',
+    connectText: 'Подключите кошелёк, на котором лежат ваши ULR. Страница читает балансы и просит кошелёк подписать транзакцию; ключи она не видит.',
+    amountLabel: 'Количество, ULR',
+    max: 'Всё',
+    noteStake: 'Стейкинг — две подписи: разрешение на точную сумму, затем сам стейк. Стейк учитывается с начала следующих суток UTC (04:00 по Дубаю).',
+    noteUnstake: 'Вывести из стейкинга можно в любой момент: блокировки и периода ожидания нет, ULR возвращаются на кошелёк той же транзакцией. Выведенная сумма не учитывается за текущие сутки UTC.',
+    ui: {
+      stake: 'Застейкать', unstake: 'Вывести', approveAndStake: 'Разрешить и застейкать', approval: 'Разрешение на',
+      connectWith: 'Подключить', browserWallet: 'браузерный кошелёк', installWallet: 'Установить кошелёк',
+      reading: 'Читаю балансы…', address: 'Адрес', inWallet: 'На кошельке', staked: 'В стейкинге',
+      candidate: 'Кандидат в кастодианы', yes: 'да', no: 'нет', candidateRule: 'нужен стейк и {t} на кошельке и в стейкинге вместе',
+      available: 'Доступно:', confirmInWallet: 'подтвердите в кошельке…', pending: 'ожидает включения', confirmed: 'подтверждено в блоке',
+      failed: 'не прошло в блоке', errNumber: 'Введите положительное число, например 1000000.', errDecimals: 'Не больше {n} знаков после точки.',
+      errZero: 'Сумма должна быть больше нуля.', errMax: 'Не больше {max}.', errRejected: 'Отклонено в кошельке.',
+      errContract: 'Ошибка контракта:', errNetwork: 'Переключите кошелёк на сеть', errToken: 'Контракт стейкинга использует другой токен:',
+    },
+  },
   footer:
     'UniLayer Solutions. Сайт описывает технический сервис и не является инвестиционной рекомендацией. Подробности предоставляются по запросу.',
   pages: {
@@ -273,6 +292,13 @@ export default {
       ],
     },
 
+    staking: {
+      title: 'Стейкинг ULR',
+      desc: 'Застейкать или вывести ULR со своего кошелька.',
+      sections: [
+        { h: 'Стейкинг и вывод', blocks: [{ t: 'staking' }] },
+      ],
+    },
     contact: {
       title: 'Контакты',
       desc: 'Связаться с UniLayer Solutions по white-label решению.',

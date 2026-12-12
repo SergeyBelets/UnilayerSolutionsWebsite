@@ -10,7 +10,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, CONFIG.site.outDir);
 const MARKER = 'NOT CONFIGURED';
 
-const PAGES = ['home', 'situation', 'how', 'ulr', 'contact'];
+const PAGES = ['home', 'situation', 'how', 'ulr', 'staking', 'contact'];
+// Pages that may load client-side script; scripts/check.mjs allows <script> only there.
+export const SCRIPT_PAGES = { staking: '/assets/staking.js' };
 // Links name index.html explicitly: S3 REST origins behind CloudFront do not resolve directory indexes.
 const withIndex = (u) => (u.startsWith('/') && u.endsWith('/') && u !== '/' ? `${u}index.html` : u);
 const homePath = (lang) => (lang === CONFIG.site.defaultLanguage ? '/index.html' : `/index-${lang}.html`);
@@ -152,6 +154,43 @@ function renderBlock(b, c) {
           return `<li><strong>${esc(a.name)}</strong> — ${link}${commit}</li>`;
         })
         .join('')}</ul>`;
+    case 'staking': {
+      // Wallet widget. Values come from config.js; an invalid address stops the build instead of shipping a broken page.
+      const ADDR = /^0x[0-9a-fA-F]{40}$/;
+      for (const path of ['ulr.contractAddress', 'staking.stakingContract']) {
+        if (!ADDR.test(String(lookup(path)))) throw new Error(`Staking widget needs a valid address in ${path}`);
+      }
+      for (const path of ['ulr.network', 'staking.chainIdHex', 'staking.explorerUrl', 'staking.walletDownloadUrl']) {
+        if (lookup(path) === null) throw new Error(`Staking widget needs ${path}`);
+      }
+      const u = c.staking;
+      const cfg = {
+        ulrToken: CONFIG.ulr.contractAddress,
+        stakingContract: CONFIG.staking.stakingContract,
+        network: { name: CONFIG.ulr.network, chainIdHex: CONFIG.staking.chainIdHex, explorerUrl: CONFIG.staking.explorerUrl },
+        walletDownloadUrl: CONFIG.staking.walletDownloadUrl,
+        ui: u.ui,
+      };
+      const contract = `<a href="${esc(CONFIG.staking.explorerUrl)}/address/${esc(CONFIG.staking.stakingContract)}" rel="noopener"><code>${esc(CONFIG.staking.stakingContract)}</code></a>`;
+      return `<p>${esc(u.contractLabel)} ${contract}</p>
+<noscript><aside class="note">${esc(u.noscript)}</aside></noscript>
+<div class="staking" id="staking" data-config="${esc(JSON.stringify(cfg))}" hidden>
+<div id="st-connect"><p>${esc(u.connectText)}</p><div class="st-wallets" id="st-wallets"></div></div>
+<div id="st-main" hidden>
+<dl class="st-kv" id="st-balances"></dl>
+<div class="st-dir" role="group"><button type="button" data-direction="stake">${esc(u.ui.stake)}</button><button type="button" data-direction="unstake">${esc(u.ui.unstake)}</button></div>
+<label for="st-amount">${esc(u.amountLabel)}</label>
+<input type="text" id="st-amount" inputmode="decimal" autocomplete="off" placeholder="0">
+<p class="st-hint"><span id="st-available"></span> <button type="button" class="st-max" id="st-max">${esc(u.max)}</button></p>
+<p class="st-error" id="st-error" role="alert"></p>
+<p class="st-hint" id="st-note-stake">${text(u.noteStake)}</p>
+<p class="st-hint" id="st-note-unstake" hidden>${text(u.noteUnstake)}</p>
+<button type="button" class="btn" id="st-submit" disabled>${esc(u.ui.stake)}</button>
+</div>
+<p class="st-status" id="st-status" role="status" aria-live="polite"></p>
+</div>
+<script src="${SCRIPT_PAGES.staking}" defer></script>`;
+    }
     case 'diagram':
       return `<figure class="diagram">${renderDiagram(c, b.id)}<figcaption>${text(c.diagrams[b.id].caption)}</figcaption></figure>`;
     default:
@@ -243,6 +282,7 @@ async function main() {
   }
   mkdirSync(join(out, 'assets'), { recursive: true });
   copyFileSync(join(root, 'src', 'styles.css'), join(out, 'assets', 'styles.css'));
+  copyFileSync(join(root, 'src', 'staking.js'), join(out, 'assets', 'staking.js'));
   cpSync(join(root, 'src', 'fonts'), join(out, 'assets', 'fonts'), { recursive: true });
   write('robots.txt', 'User-agent: *\nAllow: /\n');
   if (CONFIG.site.origin !== null) {
@@ -257,7 +297,8 @@ async function main() {
   console.log(`Built ${CONFIG.site.languages.length * PAGES.length} pages into ${CONFIG.site.outDir}/`);
 }
 
-main().catch((e) => {
+// Run only when executed directly, so scripts/check.mjs can import SCRIPT_PAGES without rebuilding.
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch((e) => {
   console.error(e);
   process.exit(1);
 });

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG } from '../config.js';
+import { SCRIPT_PAGES } from './build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, CONFIG.site.outDir);
@@ -34,7 +35,15 @@ for (const f of htmlFiles) {
   for (const pat of CONFIG.forbidden.oldSitePatterns) {
     if (html.includes(pat)) errors.push(`${rel(f)}: link pattern to old site "${pat}"`);
   }
-  if (/<script/i.test(html)) errors.push(`${rel(f)}: unexpected <script>`);
+  // Script is allowed only on pages listed in SCRIPT_PAGES, and only as the one exact same-origin tag.
+  const page = relative(dist, f).split(/[\\/]/)[1];
+  const allowed = CONFIG.site.languages.includes(relative(dist, f).split(/[\\/]/)[0]) && SCRIPT_PAGES[page]
+    ? `<script src="${SCRIPT_PAGES[page]}" defer></script>` : null;
+  const scripts = html.match(/<script[\s\S]*?<\/script>/gi) || [];
+  const strayOpen = (html.match(/<script/gi) || []).length !== scripts.length;
+  if (strayOpen || scripts.some((tag) => tag !== allowed) || (allowed && scripts.length !== 1)) {
+    errors.push(`${rel(f)}: unexpected <script>`);
+  }
   if (/\{cfg:/.test(html)) errors.push(`${rel(f)}: unresolved {cfg:} placeholder`);
   if (release && html.includes('data-unset=')) {
     const keys = [...html.matchAll(/data-unset="([^"]+)"/g)].map((m) => m[1]);

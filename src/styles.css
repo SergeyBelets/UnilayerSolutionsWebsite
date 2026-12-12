@@ -120,3 +120,25 @@ footer p { margin: 0; }
   table { font-size: .85rem; }
   th, td { padding: .6rem .5rem; }
 }
+
+/* ULR staking widget */
+.staking { max-width: 760px; background: var(--bg2); border: 1px solid var(--border); padding: 1.8rem; margin-top: 1rem; }
+.staking label { display: block; font-size: .85rem; color: var(--text-dim); margin: 1.2rem 0 .4rem; }
+.staking input { width: 100%; padding: .7rem .9rem; background: var(--bg3); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: .95rem; border-radius: var(--radius); }
+.staking input:focus { outline: none; border-color: var(--gold); }
+.staking button.btn { border: none; cursor: pointer; font-family: var(--sans); margin-top: .8rem; }
+.staking button.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.st-wallets { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+.st-kv { display: grid; grid-template-columns: 200px 1fr; gap: .4rem 1rem; font-size: .9rem; margin-bottom: 1.4rem; }
+.st-kv dt { color: var(--text-dim); }
+.st-kv dd { font-family: var(--mono); overflow-wrap: anywhere; }
+.st-dir { display: inline-flex; border: 1px solid var(--border); }
+.st-dir button { background: transparent; color: var(--text-dim); border: none; padding: .5rem 1.1rem; font-family: var(--sans); cursor: pointer; }
+.st-dir button.active { background: var(--gold); color: var(--bg); font-weight: 600; }
+.st-hint { font-size: .82rem; color: var(--text-dim); margin-top: .6rem; }
+.st-max { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: .1rem .6rem; font-size: .75rem; cursor: pointer; margin-left: .4rem; }
+.st-error { color: var(--red); font-size: .85rem; min-height: 1.2em; margin-top: .4rem; }
+.st-status { margin-top: 1rem; font-size: .88rem; color: var(--text-dim); word-break: break-all; min-height: 1.4em; }
+.st-status.error { color: var(--red); }
+.st-status.ok { color: var(--green); }
+@media (max-width: 640px) { .st-kv { grid-template-columns: 1fr; } }

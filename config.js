@@ -20,9 +20,18 @@ export const CONFIG = {
     totalSupply: 1000000000,
     gateAmount: 10000000,
     custodianThreshold: 10000000,
-    contractAddress: '00000000', // owner fills in by hand after the first deployment
+    contractAddress: '0x553De912f23B5dF3CAb1cA2597ad703d1C616299', // ULR token (CustodianDAOToken), Ethereum mainnet
     issueDate: '00000000', // owner fills in by hand after the first deployment
     network: 'Ethereum mainnet',
+  },
+
+  // ULR staking page: the widget talks to the visitor's own wallet. stakeToken() of the staking contract
+  // must equal ulr.contractAddress, otherwise the page shows an error instead of balances.
+  staking: {
+    stakingContract: '0x336C3df2DB91aB8641bD22c11A05d52b5Ad2844D', // ConfederationDAOStake of confederation satfi-m1
+    chainIdHex: '0x1',
+    explorerUrl: 'https://etherscan.io',
+    walletDownloadUrl: 'https://metamask.io/download/',
   },
 
   fees: {
