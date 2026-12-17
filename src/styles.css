@@ -46,6 +46,7 @@ a:hover { color: var(--text-bright); }
 nav { display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap; }
 nav a { color: var(--text-dim); font-size: .88rem; font-weight: 400; }
 nav a:hover, nav a[aria-current="page"] { color: var(--text-bright); }
+.links { display: contents; }
 .lang-menu { position: relative; padding-left: 1.2rem; border-left: 1px solid var(--border); }
 .lang-menu summary { list-style: none; cursor: pointer; color: var(--text-dim); display: flex; align-items: center; }
 .lang-menu summary::-webkit-details-marker { display: none; }
@@ -119,6 +120,70 @@ footer p { margin: 0; }
   .diagram svg { min-width: 760px; }
   table { font-size: .85rem; }
   th, td { padding: .6rem .5rem; }
+}
+
+/* Mobile layout. Added after the base rules so it overrides them; desktop rules above are unchanged. */
+@media (max-width: 768px) {
+  html { -webkit-text-size-adjust: 100%; }
+  /* clip (not hidden) keeps body from becoming a scroll container, so the sticky bar below can stick. */
+  body { overflow-x: clip; line-height: 1.65; }
+
+  /* The bar takes part in the flow: it no longer covers the page title when links wrap. */
+  .topbar { position: sticky; padding: .55rem 0 .4rem; }
+  .bar { row-gap: .1rem; }
+  nav { gap: .4rem 1.2rem; }
+  .lang-menu a { left: auto; right: 0; transform: none; }
+
+  .hero { padding: 2.6rem 0 2.2rem; }
+  .hero-sub { padding: 2.2rem 0 .2rem; }
+  .hero h1 { margin-bottom: 1.1rem; }
+  .lead { margin-bottom: 1.6rem; }
+  section { padding: 3rem 0; }
+  h2 { margin-bottom: 1rem; }
+  ul { margin-left: 1.1rem; }
+  .note { padding: 1.1rem 1.2rem; }
+  .email a { overflow-wrap: anywhere; }
+
+  /* Only the picture scrolls sideways; the caption stays in place. */
+  .diagram { overflow: visible; margin: 1.6rem 0 2rem; }
+  .diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--gold-dim) var(--bg2); padding-bottom: .5rem; }
+  .diagram-scroll::-webkit-scrollbar { height: 6px; }
+  .diagram-scroll::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+  .staking { padding: 1.2rem; }
+}
+
+@media (max-width: 560px) {
+  /* Phone header: brand and language switch share the first row; section links form one swipeable second row. */
+  .bar { justify-content: flex-start; column-gap: .85rem; }
+  nav { display: contents; }
+  .brand { order: 1; flex: 1 1 calc(100% - 3.3rem); font-size: 1.2rem; }
+  .lang-menu { order: 2; }
+  .lang-menu summary { padding: .3rem 0 .3rem .6rem; }
+  .links { display: flex; order: 3; flex: 1 0 100%; gap: 1.3rem; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .links::-webkit-scrollbar { display: none; }
+  .links a { font-size: .82rem; padding: .35rem 0; flex: none; }
+}
+
+@media (max-width: 640px) {
+  /* Tables become stacked cards: first cell is the row title, other cells carry their column title. */
+  .table-wrap { overflow-x: visible; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  tr { padding: .8rem 1rem; border-bottom: 1px solid var(--border); }
+  tr:last-child { border-bottom: 0; }
+  td { padding: .2rem 0; border: 0; font-size: .92rem; overflow-wrap: anywhere; }
+  td:first-child { font-size: 1rem; padding-bottom: .35rem; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); }
+  td:first-child::before, td:nth-child(2):last-child::before { display: none; }
+  td + td { margin-top: .35rem; }
+  td:nth-child(2):last-child { margin-top: 0; }
+}
+
+@media (max-width: 480px) {
+  .wrap { padding: 0 1rem; }
+  p > .btn { display: block; text-align: center; }
+  .st-wallets .btn { flex: 1 1 100%; text-align: center; }
 }
 
 /* ULR staking widget */

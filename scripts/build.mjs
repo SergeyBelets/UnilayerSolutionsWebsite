@@ -129,8 +129,18 @@ function renderBlock(b, c) {
       return `<aside class="note">${text(b.v)}</aside>`;
     case 'table': {
       const head = b.head.map((h) => `<th>${text(h)}</th>`).join('');
+      // Column titles are repeated on every cell (data-label) so narrow screens can stack a row into a labelled card.
+      for (const h of b.head) {
+        if (/\{(cfg|ref):/.test(h)) throw new Error(`Table column titles must be plain text: ${h}`);
+      }
+      for (const r of b.rows) {
+        if (r.length !== b.head.length) throw new Error(`Table row has ${r.length} cells, header has ${b.head.length}`);
+      }
       const rows = b.rows
-        .map((r) => `<tr>${r.map((cell) => `<td>${text(cell)}</td>`).join('')}</tr>`)
+        .map(
+          (r) =>
+            `<tr>${r.map((cell, i) => `<td data-label="${esc(b.head[i])}">${text(cell)}</td>`).join('')}</tr>`
+        )
         .join('');
       return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
@@ -192,7 +202,7 @@ function renderBlock(b, c) {
 <script src="${SCRIPT_PAGES.staking}" defer></script>`;
     }
     case 'diagram':
-      return `<figure class="diagram">${renderDiagram(c, b.id)}<figcaption>${text(c.diagrams[b.id].caption)}</figcaption></figure>`;
+      return `<figure class="diagram"><div class="diagram-scroll">${renderDiagram(c, b.id)}</div><figcaption>${text(c.diagrams[b.id].caption)}</figcaption></figure>`;
     default:
       throw new Error(`Unknown block type: ${b.t}`);
   }
@@ -239,7 +249,7 @@ ${hreflangs}
 <body>
 <div class="topbar"><div class="wrap bar">
 <a class="brand" href="${homePath(lang)}">${esc(CONFIG.site.name)}</a>
-<nav>${nav}${alt}</nav>
+<nav><div class="links">${nav}</div>${alt}</nav>
 </div></div>
 <main>
 ${hero}
