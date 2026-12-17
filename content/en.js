@@ -6,8 +6,8 @@ export default {
   diagrams: {
     legend: { btc: 'Bitcoin', eth: 'Ethereum', sig: 'Threshold signing', user: 'Client / participants' },
     selfCustody: {
-      alt: 'Self-Custody: creation and use. Creation: lock ULR, create via factory, DKG with custodian, Taproot address, stake ULR. Use: deposit each UTXO to a new address, SPV proof on Ethereum, withdrawal command per UTXO, threshold signature, Bitcoin payout.',
-      caption: 'Self-Custody lifecycle. Sending each UTXO to a new address is the target flow; a separate address per request is under qualification.',
+      alt: 'Self-Custody: creation and use. Creation: lock ULR, create via factory, DKG with custodian, Taproot address, stake ULR. Use: deposit each UTXO to a separate one-time P2WSH cell address, SPV proof on Ethereum, withdrawal command selects whole cells, threshold signature, Bitcoin payout.',
+      caption: 'Self-Custody lifecycle. Each deposit goes to a separate one-time P2WSH cell address.',
       rows: [
         { title: 'Creation', steps: [
           { net: 'user', t: 'Client holds\n{cfg:ulr.gateAmount} ULR\nwith lock' },
@@ -17,10 +17,10 @@ export default {
           { net: 'eth', t: 'Client stakes ULR:\nwithdrawals enabled' },
         ] },
         { title: 'Use', steps: [
-          { net: 'btc', t: 'Deposit: every UTXO\nis sent to a\nnew address' },
+          { net: 'btc', t: 'Deposit: every UTXO\nis sent to a one-time\nP2WSH cell address' },
           { net: 'eth', t: 'SPV proof of deposit\nverified on Ethereum' },
-          { net: 'user', t: 'Withdrawal command\nselects a UTXO' },
-          { net: 'sig', t: 'Client + custodian\nthreshold signature' },
+          { net: 'user', t: 'Withdrawal command\nselects whole cells' },
+          { net: 'sig', t: 'Signing: cold wallet\nor a set of devices' },
           { net: 'btc', t: 'Bitcoin paid out to\nP2WPKH or P2TR\naddress' },
         ] },
       ],
@@ -74,7 +74,7 @@ export default {
       desc: 'White-label threshold Bitcoin custody on Ethereum: Self-Custody and Confederation, operated by UniLayer Solutions.',
       hero: {
         h: 'A solution that raises the security of Bitcoin custody',
-        p: 'and helps meet the heightened compliance requirements following the publication of the {ref:sources.recommendation|NSA recommendation|(link)} as a first step before adopting post-quantum cryptography. We offer a ready-made, audited white-label threshold custody service for market leaders. Funds are held on Bitcoin Taproot addresses controlled by the fund holder or a quorum of key holders, and the rules are enforced by audited smart contracts on Ethereum.',
+        p: 'and helps meet the heightened compliance requirements following the publication of the {ref:sources.recommendation|NSA recommendation|(link)} as a first step before adopting post-quantum cryptography. We offer a ready-made, audited white-label threshold custody service for market leaders. Funds are held on Bitcoin Taproot addresses or in one-time P2WSH cell addresses controlled by the fund holder or a quorum of key holders, and the rules are enforced by audited smart contracts on Ethereum.',
         blocks: [{ t: 'cta', href: 'mailto:cfg:contact.email', v: 'Request a call' }],
       },
       sections: [
@@ -141,6 +141,7 @@ export default {
           blocks: [
             { t: 'p', v: 'Spending Bitcoin requires a signature, and verifying it requires the public key. Older output types reveal the key only at spending time; Taproot outputs (BIP 341) contain the output key directly in the locking script, so it is visible on-chain from the moment of deposit.' },
             { t: 'p', v: 'This is a property of Bitcoin itself. It applies to our Taproot custody addresses as well, and we do not claim otherwise.' },
+            { t: 'p', v: 'Our one-time P2WSH cells work differently: the locking script holds only a hash of the cell script, so the public keys appear on-chain when the cell is spent, and are visible in the spending transaction even before confirmation. This hides the keys until spending. It is not post-quantum cryptography, but a way to get to it calmly.' },
           ],
         },
         {
@@ -171,13 +172,15 @@ export default {
 
     how: {
       title: 'How it works',
-      desc: 'Threshold Schnorr custody on Taproot with contracts on Ethereum.',
+      desc: 'Threshold Schnorr custody on Taproot and one-time P2WSH cells with contracts on Ethereum.',
       sections: [
         {
           h: 'Architecture',
           blocks: [
             { t: 'ul', v: [
               'Bitcoin is held on Taproot (bc1p) addresses controlled by a FROST threshold Schnorr key (BIP 340). No single key holder can sign alone.',
+              'Alongside the Taproot reserve, one-time P2WSH cells are available as a separate custody profile with their own token series and reserves. Every cell has new keys and an address that holds only a hash of its script. Spending needs 3 of 5 working keys; after a time lock, a cold group of 2 of 3 can move the whole coverage to new cells.',
+              'Cells are withdrawn whole, individually or jointly, without change on the backing; leftovers are handled by joint withdrawal or repacking into new denominations.',
               'Key generation is distributed (DKG); there are three separate DKGs for the EVM, confederation and Bitcoin roles.',
               'Bitcoin deposits are verified on Ethereum by a ZK-SPV proof or a header relay, and are represented by a token on Ethereum.',
               'Withdrawals go through an escrow contract and are paid only to P2WPKH (minimum {cfg:withdrawal.p2wpkhMinSat} sat) or P2TR (minimum {cfg:withdrawal.p2trMinSat} sat) addresses.',
@@ -229,10 +232,25 @@ export default {
         {
           h: 'Self-Custody and Confederation',
           blocks: [
-            { t: 'p', v: 'Self-Custody is a confederation with a custodian: the client holds a key share and the custodian co-signs. In a Confederation every participant holds a share, and the fees are set by its creators.' },
+            { t: 'p', v: 'Self-Custody is a confederation with a custodian: the client holds a key share and the custodian co-signs. In a Confederation every participant holds a share, and the fees are set by its creators. A Self-Custody variant is possible with a cold wallet (partner wallets are available) or with a set of devices, for example a laptop, a tablet and a smartphone.' },
             { t: 'p', v: 'All operations are performed by the operator, UniLayer Solutions.' },
             { t: 'diagram', id: 'selfCustody' },
             { t: 'diagram', id: 'confederation' },
+          ],
+        },
+        {
+          h: 'Migration between deployments',
+          blocks: [
+            { t: 'p', v: 'The contracts of a federation or Confederation are immutable. A new version is therefore a new deployment with new addresses and new keys, not an upgrade in place. Funds move through ordinary Bitcoin transactions signed by the existing threshold.' },
+            { t: 'ul', v: [
+              'Inventory first: open withdrawals, signing sessions, balances, collateral UTXOs and pending fee reports are recorded and reconciled before anything moves.',
+              'Old obligations are settled under the code that is actually deployed. An obligation that cannot be settled safely stays with its keys and funds; it is not copied.',
+              'New keys come from new DKG ceremonies. Old keys are never imported.',
+              'The old threshold stays available while old UTXOs or obligations remain. Moving a UTXO needs a real Bitcoin transaction signed by the old group and confirmed on Bitcoin.',
+              'Positions migrate economically: old positions are closed and funds are deposited into the new pool, where each proven deposit is issued once. Supply, TVL and fee counters are not copied, and there is no privileged balance-copy endpoint.',
+              'Participant signing state (nonce journals) must be preserved. A missing or stale journal fails closed.',
+            ] },
+            { t: 'note', v: 'Limits: a lost threshold cannot be recovered by an operator key. The procedure moves funds to new keys; it does not change the signature type used on Bitcoin and is not a post-quantum migration. A live migration with real funds has been completed and followed this procedure. Each migration is still planned together with the participants.' },
           ],
         },
         {
@@ -241,7 +259,8 @@ export default {
             { t: 'ul', v: [
               'The contracts are deployed on {cfg:ulr.network}, except the ULR contract and the contracts of a specific federation or Confederation, which are products of the factory.',
               'Two launches with real funds were completed on {cfg:launch.realFundsLaunchDate}.',
-              'Not implemented yet: cross-graph operation and key migration. A separate address per request is under qualification.',
+              'One-time P2WSH cells: all routes (deposit from the owner’s wallet, exchange transit, transfer, withdrawal and cold recovery) were tested on Bitcoin mainnet with real funds. The Groth16 proof system used to register cells is running.',
+              'Not implemented yet: cross-graph operation.',
             ] },
           ],
         },
